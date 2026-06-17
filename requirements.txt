@@ -1,0 +1,43 @@
+# ══════════════════════════════════════════════════
+#  DSA-LLM-ENGINE — requirements.txt
+#  Tested for: RTX 3050 4GB, CUDA 13.1, Windows 11
+#  Python: 3.10 / 3.11
+# ══════════════════════════════════════════════════
+
+# ── PyTorch (CUDA 12.1 — compatible with CUDA 13.1 driver) ──
+# Install MANUALLY with this command (not via pip -r):
+# pip install torch==2.3.1+cu121 torchvision==0.18.1+cu121 torchaudio==2.3.1+cu121 --index-url https://download.pytorch.org/whl/cu121
+
+# ── HuggingFace Core ──
+transformers
+accelerate
+peft
+trl
+datasets
+huggingface-hub
+tokenizers
+safetensors
+
+# ── 4-bit Quantization ──
+# Windows: if this fails, use the wheel link in README
+bitsandbytes
+# ── File Processing ──
+pdfplumber
+python-docx
+
+# ── Multilingual ──
+langdetect
+deep-translator
+
+# ── API Server ──
+flask
+flask-cors
+
+# ── Utilities ──
+PyYAML
+tqdm
+colorama
+rich
+numpy
+sentencepiece
+scipy

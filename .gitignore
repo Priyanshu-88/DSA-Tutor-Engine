@@ -1,0 +1,40 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.env
+venv/
+env/
+
+# Model weights (large files)
+2_model/saved_model/adapter_model.bin
+2_model/saved_model/*.safetensors
+2_model/saved_model/tokenizer/
+
+# Data
+1_data/uploads/pdfs/
+1_data/uploads/docs/
+
+# Outputs
+5_outputs/
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+wandb/
+runs/
+
+# Database
+*.db

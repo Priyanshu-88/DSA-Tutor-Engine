@@ -1,0 +1,1363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>DSA-LLM ENGINE 🚀</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"/>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LOGIN / REGISTER PAGE
+══════════════════════════════════════════════════════════ -->
+<div id="authPage" class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-icon">⚙</span>
+      <span class="logo-text">DSA<span class="accent">·LLM·</span>ENGINE</span>
+    </div>
+    <p class="auth-subtitle">Your personal DSA learning engine 🚀</p>
+    <div class="auth-tab-bar">
+      <button class="auth-tab active" id="loginTabBtn" onclick="switchAuthTab('login')">🔑 Login</button>
+      <button class="auth-tab" id="registerTabBtn" onclick="switchAuthTab('register')">📝 Register</button>
+    </div>
+    <div id="loginForm" class="auth-form">
+      <div class="auth-field">
+        <label class="auth-label">Username</label>
+        <input type="text" id="loginUsername" class="auth-input" placeholder="Enter your username"
+               onkeydown="if(event.key==='Enter') doLogin()"/>
+      </div>
+      <div class="auth-divider">
+        <span class="auth-divider-line"></span>
+        <span class="auth-divider-text">or</span>
+        <span class="auth-divider-line"></span>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Email <span class="optional">(optional)</span></label>
+        <input type="email" id="loginEmail" class="auth-input" placeholder="Enter your email"
+               onkeydown="if(event.key==='Enter') doLogin()"/>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <input type="password" id="loginPassword" class="auth-input" placeholder="Enter your password"
+               onkeydown="if(event.key==='Enter') doLogin()"/>
+      </div>
+      <div id="loginError" class="auth-error hidden"></div>
+      <button class="auth-btn" onclick="doLogin()">
+        <span id="loginBtnText">→ Login</span>
+        <span id="loginSpinner" class="spinner hidden"></span>
+      </button>
+      <p class="auth-switch">No account? <a href="#" onclick="switchAuthTab('register')">Register here</a></p>
+    </div>
+    <div id="registerForm" class="auth-form hidden">
+      <div class="auth-field">
+        <label class="auth-label">Username</label>
+        <input type="text" id="regUsername" class="auth-input" placeholder="Choose a username (3-20 chars)"/>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Email</label>
+        <input type="email" id="regEmail" class="auth-input" placeholder="Enter your email"/>
+      </div>
+      <div class="auth-field">
+        <label class="auth-label">Password</label>
+        <input type="password" id="regPassword" class="auth-input" placeholder="Minimum 6 characters"
+               onkeydown="if(event.key==='Enter') doRegister()"/>
+      </div>
+      <div id="registerError"   class="auth-error   hidden"></div>
+      <div id="registerSuccess" class="auth-success hidden"></div>
+      <button class="auth-btn" onclick="doRegister()">
+        <span id="registerBtnText">📝 Create Account</span>
+        <span id="registerSpinner" class="spinner hidden"></span>
+      </button>
+      <p class="auth-switch">Already have an account? <a href="#" onclick="switchAuthTab('login')">Login here</a></p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════════ -->
+<div id="mainApp" class="hidden">
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <span class="logo-icon">⚙</span>
+      <span class="logo-text">DSA<span class="accent">·LLM·</span>ENGINE</span>
+    </div>
+    <div class="header-meta">
+      <span class="badge">Qwen2.5-Coder · Python Only</span>
+      <span class="badge badge-green">🟢 Running on GPU</span>
+      <span class="badge badge-user" id="userBadge">👤 User</span>
+      <button class="btn-logout" onclick="doLogout()">🚪 Logout</button>
+    </div>
+  </div>
+</header>
+
+<main class="main-grid">
+
+  <section class="panel panel-input">
+    <h2 class="panel-title">📥 Problem Input</h2>
+    <div class="form-group">
+      <label class="form-label">🌐 Response Language</label>
+      <select id="langSelect" class="form-select">
+        <option value="en">🇬🇧 English</option>
+        <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+        <option value="ta">🇮🇳 தமிழ் (Tamil)</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="de">🇩🇪 Deutsch</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">📝 Problem Statement</label>
+      <textarea id="problemInput" class="form-textarea" rows="7"
+        placeholder="Type your DSA problem here...&#10;&#10;Example: Given an array, find two numbers that add up to a target value. Return their indices."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">💭 Your Approach <span class="optional">(optional)</span></label>
+      <textarea id="approachInput" class="form-textarea" rows="4"
+        placeholder="Describe your approach...&#10;&#10;Example: I would use two nested loops to check every pair."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">🖼️ Upload Approach Flowchart <span class="optional">(PNG / JPG / WEBP)</span></label>
+      <div class="file-drop-zone" id="fileDropZone">
+        <input type="file" id="fileInput" accept="image/*,.png,.jpg,.jpeg,.webp" hidden/>
+        <span class="file-icon">📄</span>
+        <span id="fileLabel">Drop image here or click to browse</span>
+      </div>
+      <div id="fileInfo" class="file-info hidden"></div>
+      <button id="clearFileBtn" class="btn-clear-file hidden" onclick="clearFile()">✖ Remove File</button>
+    </div>
+    <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+      <span id="submitText">⚡ Analyze Problem</span>
+      <span id="submitSpinner" class="spinner hidden"></span>
+    </button>
+    <div class="form-group" style="margin-top:1.5rem;">
+      <label class="form-label">🔗 API URL</label>
+      <input type="text" id="apiUrl" class="form-input" value="http://localhost:5000/generate"/>
+      <small class="hint">Your running inference server URL</small>
+    </div>
+  </section>
+
+  <section class="panel panel-output">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab('response')">📄 Response</button>
+      <button class="tab" onclick="switchTab('flowchart')">🔁 Flowchart</button>
+      <button class="tab" onclick="switchTab('complexity')">⏱️ Complexity</button>
+      <button class="tab" onclick="switchTab('coderunner')">▶ Code Runner</button>
+      <button class="tab" onclick="switchTab('export')">📤 Export</button>
+      <button class="tab tab-mistakes" onclick="switchTab('mistakes')">❌ Mistakes</button>
+      <button class="tab tab-report" onclick="switchTab('report')">📊 Report</button>
+    </div>
+
+    <!-- Response Tab -->
+    <div class="tab-content active" id="tab-response">
+      <div id="outputPlaceholder" class="output-placeholder">
+        <div class="placeholder-icon">🤖</div>
+        <p>Your structured DSA analysis will appear here.</p>
+        <p class="hint">Enter a problem and click "Analyze Problem"</p>
+      </div>
+      <div id="responseOutput" class="response-content hidden"></div>
+    </div>
+
+    <!-- Flowchart Tab -->
+    <div class="tab-content" id="tab-flowchart">
+      <div id="flowchartPlaceholder" class="flowchart-placeholder">
+        <div style="font-size:2.5rem;margin-bottom:0.8rem;">🔁</div>
+        <p>Mermaid flowcharts will render here after analysis.</p>
+        <p class="hint">Brute Force and Optimal flowcharts shown separately.</p>
+      </div>
+      <div id="flowchartOutput" class="hidden">
+        <div class="fc-block">
+          <div class="fc-block-title fc-brute-title">🔨 Brute Force Flowchart</div>
+          <div id="flowchartBrute" class="fc-render-area"></div>
+        </div>
+        <div class="fc-block">
+          <div class="fc-block-title fc-optimal-title">⚡ Optimal Flowchart</div>
+          <div id="flowchartOptimal" class="fc-render-area"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Complexity Tab -->
+    <div class="tab-content" id="tab-complexity">
+      <div id="complexityOutput">
+        <div class="output-placeholder">
+          <div class="placeholder-icon">⏱️</div>
+          <p>Complexity breakdown will appear here after analysis.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code Runner Tab -->
+    <div class="tab-content" id="tab-coderunner">
+      <div class="cr-toolbar">
+        <select id="crLang" class="cr-lang-select">
+          <option value="python">Python</option>
+          <option value="cpp">C++</option>
+        </select>
+        <button class="cr-run-btn" id="crRunBtn" onclick="runCode()">
+          <span id="crRunText">▶ Run Code</span>
+          <span id="crRunSpinner" class="spinner hidden"></span>
+        </button>
+        <button class="cr-clear-btn" onclick="clearCodeRunner()">✕ Clear</button>
+        <span class="cr-status" id="crStatus"></span>
+      </div>
+      <div class="cr-editor-wrap">
+        <div class="cr-line-numbers" id="crLineNums">1</div>
+        <textarea id="crCode" class="cr-code" spellcheck="false"
+          placeholder="Write your code here..."
+          oninput="updateLineNumbers()" onscroll="syncScroll()"></textarea>
+      </div>
+      <div class="cr-output-section">
+        <div class="cr-output-header">
+          <span>Output</span>
+          <span class="cr-runtime" id="crRuntime"></span>
+        </div>
+        <pre id="crOutput" class="cr-output">Click "Run Code" to execute...</pre>
+      </div>
+      <div class="cr-history-section">
+        <h4 class="cr-history-title">Recent Runs</h4>
+        <div id="crHistory" class="cr-history-list">
+          <p style="color:#999;font-size:0.82rem;">No code runs yet.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Export Tab -->
+    <div class="tab-content" id="tab-export">
+      <div class="export-actions">
+        <button class="btn-export" onclick="exportMarkdown()">⬇️ Export Markdown</button>
+        <button class="btn-export" onclick="exportJSON()">⬇️ Export JSON</button>
+        <button class="btn-export" onclick="copyResponse()">📋 Copy Response</button>
+      </div>
+      <pre id="exportPreview" class="export-preview">No response yet.</pre>
+    </div>
+
+    <!-- MISTAKES TAB -->
+    <div class="tab-content" id="tab-mistakes">
+      <div class="mistakes-header">
+        <div class="mistakes-stats" id="mistakesStats">
+          <div class="mstat-card">
+            <div class="mstat-val" id="statTotal">0</div>
+            <div class="mstat-label">Total Problems</div>
+          </div>
+          <div class="mstat-card mstat-red">
+            <div class="mstat-val" id="statMistakes">0</div>
+            <div class="mstat-label">Mistakes Found</div>
+          </div>
+        </div>
+        <button class="btn-clear-mistakes" onclick="clearAllMistakes()">🗑️ Clear All Mistakes</button>
+      </div>
+      <div id="mistakesSummary" class="mistakes-summary"></div>
+      <div id="mistakesList" class="mistakes-list">
+        <div class="output-placeholder">
+          <div class="placeholder-icon">✅</div>
+          <p>No mistakes recorded yet.</p>
+          <p class="hint">Solve problems and your mistakes will appear here.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- REPORT TAB -->
+    <div class="tab-content" id="tab-report">
+      <div class="report-container" id="reportContainer">
+        <div class="output-placeholder">
+          <div class="placeholder-icon">📊</div>
+          <p>Your performance report will appear here.</p>
+          <p class="hint">Solve problems first, then view your report.</p>
+        </div>
+      </div>
+      <div class="report-actions" id="reportActions" style="display:none;">
+        <button class="btn-export" onclick="window.print()">🖨️ Print / Save PDF</button>
+        <button class="btn-export" onclick="loadReport()">🔄 Refresh Report</button>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<div class="status-bar">
+  <span id="statusText">Ready! Enter a DSA problem and let's crush it 🚀</span>
+</div>
+
+<div id="doubtIndicator" class="doubt-indicator hidden" onclick="scrollToChat()">
+  <span class="doubt-arrow">↓</span>
+  <span class="doubt-text">Any doubts? Ask below</span>
+</div>
+
+<div id="followupSection" class="followup-section hidden">
+  <div class="followup-header">
+    <span>💬 Still confused? Ask a follow-up question!</span>
+  </div>
+  <div id="chatHistory" class="chat-history"></div>
+  <div class="chat-input-row">
+    <input type="text" id="followupInput" class="chat-input"
+      placeholder="e.g. Why can't I use sorting here? What is HashMap exactly?..."
+      onkeydown="if(event.key==='Enter') sendFollowup()"/>
+    <button class="chat-send-btn" onclick="sendFollowup()">
+      <span id="chatBtnText">Send →</span>
+      <span id="chatSpinner" class="spinner hidden"></span>
+    </button>
+  </div>
+</div>
+
+</div><!-- end #mainApp -->
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  AUTH STATE
+// ════════════════════════════════════════════════════════════════
+const API_BASE    = 'http://localhost:5000';
+let   authToken   = localStorage.getItem('dsa_token')   || null;
+let   currentUser = JSON.parse(localStorage.getItem('dsa_user') || 'null');
+
+window.addEventListener('load', () => {
+  if (authToken && currentUser) { showMainApp(); } else { showAuthPage(); }
+});
+
+function showAuthPage() {
+  document.getElementById('authPage').classList.remove('hidden');
+  document.getElementById('mainApp').classList.add('hidden');
+}
+function showMainApp() {
+  document.getElementById('authPage').classList.add('hidden');
+  document.getElementById('mainApp').classList.remove('hidden');
+  if (currentUser) document.getElementById('userBadge').textContent = '👤 ' + currentUser.username;
+  loadMistakes();
+}
+function switchAuthTab(tab) {
+  document.getElementById('loginForm').classList.toggle('hidden',    tab !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('loginTabBtn').classList.toggle('active',    tab === 'login');
+  document.getElementById('registerTabBtn').classList.toggle('active', tab === 'register');
+  document.getElementById('loginError').classList.add('hidden');
+  document.getElementById('registerError').classList.add('hidden');
+  document.getElementById('registerSuccess').classList.add('hidden');
+}
+
+async function doLogin() {
+  const username = document.getElementById('loginUsername').value.trim();
+  const email    = document.getElementById('loginEmail').value.trim();
+  const password = document.getElementById('loginPassword').value.trim();
+  const errEl    = document.getElementById('loginError');
+  const btnText  = document.getElementById('loginBtnText');
+  const spinner  = document.getElementById('loginSpinner');
+  errEl.classList.add('hidden');
+  if (!username && !email) { errEl.textContent='Please enter username or email.'; errEl.classList.remove('hidden'); return; }
+  if (!password) { errEl.textContent='Please enter your password.'; errEl.classList.remove('hidden'); return; }
+  btnText.classList.add('hidden'); spinner.classList.remove('hidden');
+  try {
+    const body = { password };
+    if (username) body.username = username;
+    else body.username = email;
+    const res  = await fetch(API_BASE+'/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const data = await res.json();
+    if (!res.ok) { errEl.textContent=data.error||'Login failed.'; errEl.classList.remove('hidden'); return; }
+    authToken=data.access_token; currentUser=data.user;
+    localStorage.setItem('dsa_token',authToken); localStorage.setItem('dsa_user',JSON.stringify(currentUser));
+    showMainApp();
+  } catch(e) { errEl.textContent='Could not connect to server.'; errEl.classList.remove('hidden'); }
+  finally { btnText.classList.remove('hidden'); spinner.classList.add('hidden'); }
+}
+
+async function doRegister() {
+  const username=document.getElementById('regUsername').value.trim();
+  const email=document.getElementById('regEmail').value.trim();
+  const password=document.getElementById('regPassword').value.trim();
+  const errEl=document.getElementById('registerError');
+  const successEl=document.getElementById('registerSuccess');
+  const btnText=document.getElementById('registerBtnText');
+  const spinner=document.getElementById('registerSpinner');
+  errEl.classList.add('hidden'); successEl.classList.add('hidden');
+  if (!username||!email||!password) { errEl.textContent='All fields are required.'; errEl.classList.remove('hidden'); return; }
+  btnText.classList.add('hidden'); spinner.classList.remove('hidden');
+  try {
+    const res=await fetch(API_BASE+'/auth/register',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username,email,password})});
+    const data=await res.json();
+    if (!res.ok) { errEl.textContent=data.error||'Registration failed.'; errEl.classList.remove('hidden'); return; }
+    successEl.textContent='✅ Account created! Please login.'; successEl.classList.remove('hidden');
+    setTimeout(()=>switchAuthTab('login'),1500);
+  } catch(e) { errEl.textContent='Could not connect to server.'; errEl.classList.remove('hidden'); }
+  finally { btnText.classList.remove('hidden'); spinner.classList.add('hidden'); }
+}
+
+function doLogout() {
+  authToken=null; currentUser=null;
+  localStorage.removeItem('dsa_token'); localStorage.removeItem('dsa_user');
+  showAuthPage();
+}
+function authHeaders() {
+  return { 'Authorization':'Bearer '+authToken, 'Content-Type':'application/json' };
+}
+
+// ════════════════════════════════════════════════════════════════
+//  MERMAID INIT
+// ════════════════════════════════════════════════════════════════
+mermaid.initialize({
+  startOnLoad: false,
+  theme: 'base',
+  themeVariables: {
+    primaryColor:        '#FFD93D',
+    primaryTextColor:    '#1a1a1a',
+    primaryBorderColor:  '#FF9A3C',
+    lineColor:           '#FF6B6B',
+    secondaryColor:      '#e8f4ff',
+    tertiaryColor:       '#f0fff4',
+    background:          '#ffffff',
+    mainBkg:             '#fffbf0',
+    nodeBorder:          '#FF9A3C',
+    clusterBkg:          '#fff3e6',
+    titleColor:          '#FF6B6B',
+    edgeLabelBackground: '#ffffff',
+    fontFamily:          'Nunito, sans-serif',
+    fontSize:            '13px'
+  },
+  flowchart: {
+    curve:       'basis',
+    htmlLabels:  true,
+    useMaxWidth: true,
+    rankSpacing: 50,
+    nodeSpacing: 35
+  }
+});
+
+let lastResult   = null;
+let selectedFile = null;
+
+const fileDropZone = document.getElementById('fileDropZone');
+const fileInput    = document.getElementById('fileInput');
+const fileLabel    = document.getElementById('fileLabel');
+const fileInfo     = document.getElementById('fileInfo');
+
+fileDropZone.addEventListener('click',     () => fileInput.click());
+fileDropZone.addEventListener('dragover',  (e) => { e.preventDefault(); fileDropZone.classList.add('dragover'); });
+fileDropZone.addEventListener('dragleave', ()  => fileDropZone.classList.remove('dragover'));
+fileDropZone.addEventListener('drop', (e) => {
+  e.preventDefault(); fileDropZone.classList.remove('dragover');
+  if (e.dataTransfer.files[0]) handleFileSelect(e.dataTransfer.files[0]);
+});
+fileInput.addEventListener('change', (e) => { if (e.target.files[0]) handleFileSelect(e.target.files[0]); });
+
+function handleFileSelect(file) {
+  selectedFile=file; fileLabel.textContent='📄 '+file.name;
+  fileInfo.textContent='✓ '+file.name+' ('+(file.size/1024).toFixed(1)+' KB)';
+  fileInfo.classList.remove('hidden');
+  document.getElementById('clearFileBtn').classList.remove('hidden');
+  showStatus('📎 File loaded: '+file.name,'info');
+}
+function clearFile() {
+  selectedFile=null; fileInput.value='';
+  fileLabel.textContent='Drop image here or click to browse';
+  fileInfo.classList.add('hidden');
+  document.getElementById('clearFileBtn').classList.add('hidden');
+  showStatus('🗑️ File removed.','info');
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+  document.querySelector('.tab[onclick="switchTab(\''+tabName+'\')"]').classList.add('active');
+  document.getElementById('tab-'+tabName).classList.add('active');
+  if (tabName==='mistakes')   loadMistakes();
+  if (tabName==='report')     loadReport();
+  if (tabName==='coderunner') loadCodeRunHistory();
+}
+function showStatus(msg,type) {
+  const el=document.getElementById('statusText');
+  el.textContent=msg;
+  el.style.color=type==='error'?'#e74c3c':type==='success'?'#2ecc71':type==='loading'?'#999':'#999';
+}
+function setLoading(on) {
+  document.getElementById('submitBtn').disabled=on;
+  document.getElementById('submitText').classList.toggle('hidden',on);
+  document.getElementById('submitSpinner').classList.toggle('hidden',!on);
+}
+
+async function handleSubmit() {
+  const problem  = document.getElementById('problemInput').value.trim();
+  const approach = document.getElementById('approachInput').value.trim();
+  const language = document.getElementById('langSelect').value;
+  const apiUrl   = document.getElementById('apiUrl').value.trim()||'http://localhost:5000/generate';
+  if (!problem) { showStatus('❌ Please enter a problem statement first!','error'); return; }
+  setLoading(true);
+  showStatus('🧠 Thinking hard... please wait up to 60 seconds ⏳','loading');
+  try {
+    const fd=new FormData();
+    fd.append('problem',problem); fd.append('approach',approach); fd.append('language',language);
+    if (selectedFile) fd.append('file',selectedFile,selectedFile.name);
+    const res=await fetch(apiUrl,{method:'POST',headers:{'Authorization':'Bearer '+(authToken||'')},body:fd});
+    const data=await res.json();
+    if (data.error) throw new Error(data.error);
+    if (!data.response) throw new Error('Empty response from server');
+    displayResult(data);
+    setTimeout(()=>loadMistakes(),1500);
+  } catch(err) {
+    console.error(err); showStatus('❌ '+err.message,'error'); setLoading(false);
+  }
+}
+
+function stripForResponsePage(text) {
+  if (!text) return '';
+  let t = text;
+
+  // 1. Remove ALL mermaid code blocks completely
+  t = t.replace(/```mermaid[\s\S]*?```/gi, '');
+
+  // 2. Remove the entire "ANALYSIS OF YOUR APPROACH" section
+  //    (everything from that heading up to the next ## heading)
+  t = t.replace(/##\s*📌\s*ANALYSIS OF YOUR APPROACH[\s\S]*?(?=##\s*[🔨⚡⏱️💡]|$)/gi, '');
+
+  // 3. Remove any "FLOWCHART" section headings and their content
+  //    Matches: ## 🔁 BRUTE FORCE FLOWCHART, ## 🔁 OPTIMAL FLOWCHART, etc.
+  t = t.replace(/##\s*🔁[^\n]*FLOWCHART[\s\S]*?(?=##\s*[🔨⚡⏱️💡📌]|$)/gi, '');
+  t = t.replace(/##\s*[^\n]*FLOWCHART[^\n]*/gi, '');
+
+  // 4. Remove standalone VERDICT / WHAT THEY ARE DOING lines
+  //    (in case analysis bleeds through)
+  t = t.replace(/\*?\*?VERDICT:.*?(?=\n\n|\n\*\*|$)/gis, '');
+
+  // 5. Clean up excessive blank lines left behind
+  t = t.replace(/\n{3,}/g, '\n\n').trim();
+
+  return t;
+}
+
+function extractMermaidBlocks(text) {
+  // Split on ```mermaid fence opener, then take everything up to closing ```
+  // This avoids regex greediness issues that cut blocks short
+  const blocks = [];
+  const parts = text.split(/```mermaid/i);
+  for (let i = 1; i < parts.length; i++) {
+    const closeIdx = parts[i].indexOf('```');
+    const content  = closeIdx !== -1 ? parts[i].substring(0, closeIdx) : parts[i];
+    const trimmed  = content.trim();
+    if (trimmed.length > 10) blocks.push(trimmed);
+  }
+  return blocks;
+}
+
+function displayResult(data) {
+  lastResult=data;
+  let raw=data.response||'';
+
+  document.getElementById('outputPlaceholder').classList.add('hidden');
+  const outEl=document.getElementById('responseOutput');
+  outEl.classList.remove('hidden');
+  try { outEl.innerHTML=marked.parse(stripForResponsePage(raw)); }
+  catch(e){ outEl.innerHTML='<pre>'+raw.replace(/</g,'&lt;')+'</pre>'; }
+  try { outEl.querySelectorAll('pre code').forEach(b=>hljs.highlightElement(b)); } catch(e){}
+
+  let bruteCode=data.flowchart_brute||'', optimalCode=data.flowchart_optimal||'';
+  // Always try to supplement missing flowcharts from raw response blocks
+  const blocks = extractMermaidBlocks(raw);
+  if (!bruteCode  && blocks[0]) bruteCode  = blocks[0];
+  if (!optimalCode && blocks[1]) optimalCode = blocks[1];
+  // If still only one block found, use it for both if one is missing
+  if (!optimalCode && blocks[0] && !data.flowchart_optimal) optimalCode = blocks[0];
+  if (!bruteCode   && blocks[0]) bruteCode = blocks[0];
+  renderFlowcharts(bruteCode,optimalCode);
+  renderComplexity(raw);
+  document.getElementById('exportPreview').textContent=raw.substring(0,3000);
+  setLoading(false);
+  showStatus('🎉 Analysis complete! Great job tackling this problem!','success');
+  switchTab('response');
+  showFollowup(document.getElementById('problemInput').value.trim(),raw,
+               document.getElementById('approachInput').value.trim(),bruteCode);
+}
+
+async function renderFlowcharts(bruteCode,optimalCode) {
+  document.getElementById('flowchartPlaceholder').classList.add('hidden');
+  document.getElementById('flowchartOutput').classList.remove('hidden');
+  await renderOneDiagram(bruteCode,'flowchartBrute','Brute Force');
+  await renderOneDiagram(optimalCode,'flowchartOptimal','Optimal');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ★ SMART FLOWCHART ENGINE v4 ★
+//
+//  Two-stage strategy:
+//  Stage A) Try to render LLM's Mermaid — but ONLY if it has ≥5 edges
+//            (fewer = LLM gave useless generic diagram → skip it)
+//  Stage B) If stage A fails or is too sparse, BUILD a proper flowchart
+//            by parsing the algorithm steps from the LLM's text response
+//  Stage C) Absolute fallback: hardcoded Two Sum-style diagram
+// ════════════════════════════════════════════════════════════════
+
+// ── Sanitize a label string for Mermaid ──
+function mkSafeLabel(raw) {
+  if (!raw) return 'Step';
+  return String(raw)
+    .replace(/²/g, '^2').replace(/³/g, '^3')
+    .replace(/&lt;/g, ' lt ').replace(/&gt;/g, ' gt ')
+    .replace(/</g, ' lt ').replace(/>/g, ' gt ')
+    .replace(/[{}]/g, ' ')
+    .replace(/[\[\]]/g, ' ')
+    .replace(/[()]/g, ' ')
+    .replace(/\|/g, ' or ')
+    .replace(/"/g, "'")
+    .replace(/\\/g, '/')
+    .replace(/[#;]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .substring(0, 60)   // cap length so nodes don't overflow
+    || 'Step';
+}
+
+// ── Count real edges in Mermaid code ──
+function countEdges(code) {
+  if (!code) return 0;
+  const lines = code.split('\n');
+  let count = 0;
+  lines.forEach(l => {
+    if (/--+>|==+>/.test(l)) count++;
+  });
+  return count;
+}
+
+// ── Full Mermaid sanitizer: parse → rebuild ──
+function sanitizeMermaidCode(raw) {
+  if (!raw || !raw.trim()) return null;
+
+  let code = raw
+    .replace(/^```mermaid\s*/im, '')
+    .replace(/^```\s*/im, '')
+    .replace(/```\s*$/gm, '')
+    .trim();
+
+  if (!code) return null;
+
+  if (!/^(graph|flowchart)\s+/i.test(code)) code = 'graph TD\n' + code;
+  code = code.replace(/^(graph|flowchart)\s+\S+/im, 'graph TD');
+
+  const lines = code.split('\n');
+  const nodeShapes = {};
+
+  // Pass 1 — collect node definitions
+  lines.forEach(line => {
+    if (!line.trim() || /^(graph|flowchart|%%|subgraph|end|classDef|class|style)/i.test(line.trim())) return;
+    const allNodeRe = /\b(\w+)\s*(\(\["[^"]*"\]\)|\(\[[^\]]*\]\)|\(\("[^"]*"\)\)|\(\([^)]*\)\)|\["[^"]*"\]|\[[^\]]*\]|\{"[^"]*"\}|\{[^}]*\}|\("[^"]*"\)|\([^)]*\))/g;
+    let nm;
+    while ((nm = allNodeRe.exec(line)) !== null) {
+      const id = nm[1];
+      const chunk = nm[2];
+      if (/^(graph|flowchart|TD|LR|TB|BT|RL)$/i.test(id)) continue;
+      if (!nodeShapes[id]) {
+        nodeShapes[id] = { label: extractLabelFromChunk(chunk) || id, shape: detectShapeFromChunk(chunk) };
+      }
+    }
+  });
+
+  // Pass 2 — collect edges
+  const edges = [];
+  lines.forEach(line => {
+    const t = line.trim();
+    if (!t || /^(graph|flowchart|%%|subgraph|end|classDef|class|style)/i.test(t)) return;
+    const m = t.match(/^(.*?)\s*(--+>|==+>|-\.+->)\s*(?:\|([^|]*)\|)?\s*(.+)$/);
+    if (!m) return;
+    const fromId = (m[1].trim().match(/^(\w+)/) || [])[1];
+    const toId   = (m[4].trim().match(/^(\w+)/) || [])[1];
+    if (!fromId || !toId) return;
+    if (/^(graph|flowchart|TD|LR|TB|BT|RL)$/i.test(fromId) || /^(graph|flowchart|TD|LR|TB|BT|RL)$/i.test(toId)) return;
+
+    const registerNode = (id, raw) => {
+      if (!nodeShapes[id]) {
+        const chunk = raw.trim().replace(/^\w+\s*/, '');
+        nodeShapes[id] = chunk
+          ? { label: extractLabelFromChunk(chunk) || id, shape: detectShapeFromChunk(chunk) }
+          : { label: id, shape: 'rect' };
+      }
+    };
+    registerNode(fromId, m[1]);
+    registerNode(toId,   m[4]);
+    edges.push({ from: fromId, to: toId, label: m[3] ? mkSafeLabel(m[3]) : '' });
+  });
+
+  if (edges.length < 2) return null;
+
+  // Pass 3 — regenerate
+  const out = ['graph TD'];
+  edges.forEach(({ from, to, label }) => {
+    const fn = fmtNode(from, nodeShapes[from]?.label || from, nodeShapes[from]?.shape || 'rect');
+    const tn = fmtNode(to,   nodeShapes[to]?.label   || to,   nodeShapes[to]?.shape   || 'rect');
+    out.push(`    ${fn} ${label ? `-->|"${label}"|` : '-->'} ${tn}`);
+  });
+  return out.join('\n');
+}
+
+function detectShapeFromChunk(t) {
+  t = t.trim();
+  if (/^\(\[/.test(t)) return 'stadium';
+  if (/^\(\(/.test(t)) return 'circle';
+  if (/^\{/.test(t))   return 'diamond';
+  if (/^\(/.test(t))   return 'rounded';
+  return 'rect';
+}
+function extractLabelFromChunk(t) {
+  t = t.trim();
+  let m;
+  if ((m = t.match(/^\(\["([^"]+)"\]\)$/)))  return m[1];
+  if ((m = t.match(/^\(\(["']?([^"'()]+)["']?\)\)$/))) return m[1];
+  if ((m = t.match(/^\{"([^"]+)"\}$/)))      return m[1];
+  if ((m = t.match(/^\{([^}]+)\}$/)))        return m[1];
+  if ((m = t.match(/^\["([^"]+)"\]$/)))      return m[1];
+  if ((m = t.match(/^\[([^\]]+)\]$/)))       return m[1];
+  if ((m = t.match(/^\("([^"]+)"\)$/)))      return m[1];
+  if ((m = t.match(/^\(([^)]+)\)$/)))        return m[1];
+  return t.replace(/^["'\[{(]+|["'\]})]+$/g, '').trim();
+}
+function fmtNode(id, label, shape) {
+  const s = mkSafeLabel(label);
+  if (shape === 'stadium')  return `${id}(["${s}"])`;
+  if (shape === 'circle')   return `${id}(("${s}"))`;
+  if (shape === 'diamond')  return `${id}{"${s}"}`;
+  if (shape === 'rounded')  return `${id}("${s}")`;
+  return `${id}["${s}"]`;
+}
+
+// ════════════════════════════════════════════════════════════════
+//  ★ TEXT-BASED FLOWCHART BUILDER ★
+//  When LLM gives bad Mermaid, we parse the actual algorithm steps
+//  from the text response and build a proper flowchart from that.
+// ════════════════════════════════════════════════════════════════
+function buildFlowchartFromText(responseText, isBrute) {
+  if (!responseText) return null;
+
+  // ── Find the relevant section in the response ──
+  const lines = responseText.split('\n').map(l => l.trim()).filter(Boolean);
+
+  // Keywords that signal brute force vs optimal sections
+  const bruteKeywords   = ['brute', 'naive', 'nested', 'O(n^2)', 'O(n²)', 'simple approach', 'basic approach'];
+  const optimalKeywords = ['optimal', 'efficient', 'hashmap', 'hash map', 'two pointer', 'two-pointer', 'O(n)', 'better'];
+
+  // Find section boundaries
+  let sectionStart = -1, sectionEnd = lines.length;
+  const targetKws = isBrute ? bruteKeywords : optimalKeywords;
+  const otherKws  = isBrute ? optimalKeywords : bruteKeywords;
+
+  for (let i = 0; i < lines.length; i++) {
+    const lc = lines[i].toLowerCase();
+    if (sectionStart === -1 && targetKws.some(k => lc.includes(k.toLowerCase()))) {
+      sectionStart = i;
+    }
+    if (sectionStart !== -1 && i > sectionStart + 2) {
+      if (otherKws.some(k => lc.includes(k.toLowerCase()))) {
+        sectionEnd = i;
+        break;
+      }
+    }
+  }
+
+  // Extract numbered/bulleted steps from that section
+  const sectionLines = sectionStart !== -1 ? lines.slice(sectionStart, sectionEnd) : lines;
+  const steps = [];
+
+  sectionLines.forEach(line => {
+    // Match: "1. Step", "- Step", "• Step", "* Step", "Step X:"
+    const m = line.match(/^(?:\d+[\.\)]\s*|[-•*]\s*|step\s*\d*[:.\s]+)(.+)/i);
+    if (m) {
+      const text = m[1]
+        .replace(/\*\*/g, '').replace(/\*/g, '')  // strip markdown bold
+        .replace(/`/g, '')
+        .trim();
+      if (text.length > 3 && text.length < 80) steps.push(text);
+    }
+    // Also grab short sentences that look like algorithm steps (contain loop/check/return keywords)
+    else if (/\b(initialize|set|check|if|while|for|loop|return|compare|store|use|create|iterate|move|update|find|calculate|compute)\b/i.test(line) && line.length < 100) {
+      const clean = line.replace(/\*\*/g, '').replace(/`/g, '').replace(/^#+\s*/, '').trim();
+      if (clean.length > 5 && !steps.includes(clean)) steps.push(clean);
+    }
+  });
+
+  if (steps.length < 3) return null;
+
+  // Cap at 8 steps for readability
+  const useSteps = steps.slice(0, 8);
+
+  // Build Mermaid — categorize each step as condition or action
+  const nodeIds = useSteps.map((_, i) => 'N' + (i + 1));
+  const out = ['graph TD', '    START(["Start"]) --> N1'];
+
+  useSteps.forEach((step, i) => {
+    const id = nodeIds[i];
+    const isCondition = /\b(if|check|is|are|does|while|when|whether|compare|equal|less|greater|contains|exists|found)\b/i.test(step);
+    const label = mkSafeLabel(step);
+
+    if (isCondition) {
+      out.push(`    ${id}{"${label}"}`);
+    } else {
+      out.push(`    ${id}["${label}"]`);
+    }
+
+    if (i < useSteps.length - 1) {
+      if (isCondition) {
+        out.push(`    ${id} -->|"Yes"| ${nodeIds[i + 1]}`);
+        // For conditions, also add a "No" path back or to end
+        if (i > 0) out.push(`    ${id} -->|"No"| ${nodeIds[Math.max(0, i - 1)]}`);
+      } else {
+        out.push(`    ${id} --> ${nodeIds[i + 1]}`);
+      }
+    }
+  });
+
+  out.push(`    ${nodeIds[useSteps.length - 1]} --> END(["End"])`);
+  return out.join('\n');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  RENDER ONE DIAGRAM — Full pipeline, zero errors shown to user
+// ════════════════════════════════════════════════════════════════
+async function renderOneDiagram(code, containerId, label) {
+  const el = document.getElementById(containerId);
+  const isBrute = label.toLowerCase().includes('brute');
+
+  async function tryRender(mermaidCode, tier) {
+    if (!mermaidCode || !mermaidCode.trim()) return false;
+    try {
+      // Remove any stale mermaid error element
+      document.querySelectorAll('[id^="d"][id*="mermaid"]').forEach(e => e.remove());
+      const uid = 'mfc' + tier + '_' + containerId + '_' + Date.now();
+      const { svg } = await mermaid.render(uid, mermaidCode);
+      el.innerHTML = '<div class="fc-svg-wrapper">' + svg + '</div>';
+      applySvgStyles(el.querySelector('svg'));
+      return true;
+    } catch (err) {
+      console.warn('[Mermaid ' + label + '] Tier-' + tier + ' failed:', err.message || err);
+      return false;
+    }
+  }
+
+  // ── Tier 1: Sanitize & render LLM code — only if it has enough edges ──
+  if (code && code.trim().length > 10) {
+    const edgeCount = countEdges(code);
+    if (edgeCount >= 4) {
+      const sanitized = sanitizeMermaidCode(code);
+      if (sanitized && await tryRender(sanitized, 1)) return;
+    } else {
+      console.warn('[Mermaid ' + label + '] LLM gave only ' + edgeCount + ' edges — skipping to text-based build');
+    }
+  }
+
+  // ── Tier 2: Build flowchart from LLM's text response ──
+  const responseText = lastResult?.response || '';
+  if (responseText) {
+    const textChart = buildFlowchartFromText(responseText, isBrute);
+    if (textChart && await tryRender(textChart, 2)) return;
+  }
+
+  // ── Tier 3: Hardcoded fallback (always valid) ──
+  const fallback = buildFallbackDiagram(label);
+  if (await tryRender(fallback, 3)) return;
+
+  // ── Tier 4: Pure HTML (last resort, truly never fails) ──
+  el.innerHTML = buildHtmlFallback(label);
+}
+
+function applySvgStyles(svgEl) {
+  if (!svgEl) return;
+  svgEl.removeAttribute('width');
+  svgEl.removeAttribute('height');
+  svgEl.style.maxWidth = '100%';
+  svgEl.style.width    = '100%';
+  svgEl.style.height   = 'auto';
+  svgEl.style.display  = 'block';
+  svgEl.style.margin   = '0 auto';
+}
+
+// ── Hardcoded fallback diagrams (guaranteed valid Mermaid) ──
+function buildFallbackDiagram(label) {
+  if (label.toLowerCase().includes('brute')) {
+    return [
+      'graph TD',
+      '    A(["Start"]) --> B["Set i = 0"]',
+      '    B --> C{"i less than n?"}',
+      '    C -->|"No"| Z(["Return empty"])',
+      '    C -->|"Yes"| D["Set j = i + 1"]',
+      '    D --> E{"j less than n?"}',
+      '    E -->|"No"| F["Increment i"]',
+      '    F --> C',
+      '    E -->|"Yes"| G{"Sum equals target?"}',
+      '    G -->|"Yes"| H(["Return i and j"])',
+      '    G -->|"No"| I["Increment j"]',
+      '    I --> E',
+      '    H --> END(["End"])',
+      '    Z --> END'
+    ].join('\n');
+  } else {
+    return [
+      'graph TD',
+      '    A(["Start"]) --> B["Create HashMap"]',
+      '    B --> C{"More elements?"}',
+      '    C -->|"No"| Z(["Return empty"])',
+      '    C -->|"Yes"| D["Get current element"]',
+      '    D --> E["complement = target minus num"]',
+      '    E --> F{"complement in map?"}',
+      '    F -->|"Yes"| G(["Return indices"])',
+      '    F -->|"No"| H["Store num and index"]',
+      '    H --> I["Next element"]',
+      '    I --> C',
+      '    G --> END(["End"])',
+      '    Z --> END'
+    ].join('\n');
+  }
+}
+
+// ── Pure HTML fallback (when all Mermaid attempts fail) ──
+// Renders a clean visual diagram without Mermaid at all
+function buildHtmlFallback(label) {
+  const isBrute = label.toLowerCase().includes('brute');
+  const steps = isBrute ? [
+    { type: 'rounded', text: '🚀 Start' },
+    { type: 'rect',    text: 'Set i = 0' },
+    { type: 'diamond', text: 'i < n?' },
+    { type: 'rect',    text: 'Set j = i + 1' },
+    { type: 'diamond', text: 'j < n?' },
+    { type: 'diamond', text: 'nums[i] + nums[j] == target?' },
+    { type: 'rect',    text: 'Increment j' },
+    { type: 'rect',    text: 'Increment i' },
+    { type: 'rounded', text: '✅ Return [i, j]' }
+  ] : [
+    { type: 'rounded', text: '🚀 Start' },
+    { type: 'rect',    text: 'Create HashMap' },
+    { type: 'diamond', text: 'More elements?' },
+    { type: 'rect',    text: 'Get current element' },
+    { type: 'rect',    text: 'complement = target - num' },
+    { type: 'diamond', text: 'complement in map?' },
+    { type: 'rect',    text: 'Store num → index in map' },
+    { type: 'rounded', text: '✅ Return indices' }
+  ];
+
+  const shapeHtml = steps.map(s => {
+    if (s.type === 'diamond') {
+      return `<div style="display:flex;justify-content:center;margin:4px 0;">
+        <div style="width:130px;height:50px;background:#FFD93D;border:2px solid #FF9A3C;transform:rotate(45deg);display:flex;align-items:center;justify-content:center;margin:10px;">
+          <span style="transform:rotate(-45deg);font-size:10px;text-align:center;padding:4px;line-height:1.2;">${s.text}</span>
+        </div></div>`;
+    } else if (s.type === 'rounded') {
+      return `<div style="display:flex;justify-content:center;margin:4px 0;">
+        <div style="background:#fffbf0;border:2px solid #FF9A3C;border-radius:25px;padding:8px 20px;font-size:12px;font-weight:600;color:#1a1a1a;">${s.text}</div></div>`;
+    } else {
+      return `<div style="display:flex;justify-content:center;margin:4px 0;">
+        <div style="background:#fff;border:2px solid #FF9A3C;border-radius:4px;padding:8px 18px;font-size:12px;color:#1a1a1a;min-width:150px;text-align:center;">${s.text}</div></div>`;
+    }
+  }).join('<div style="display:flex;justify-content:center;"><div style="width:2px;height:14px;background:#FF6B6B;"></div></div>');
+
+  return `<div style="padding:16px;background:#fffbf0;border-radius:8px;">${shapeHtml}</div>`;
+}
+
+function renderComplexity(text) {
+  const out=document.getElementById('complexityOutput');
+  let bt='O(n^2)',bs='O(1)',ot='O(n)',os='O(n)';
+  text.split('\n').forEach(row=>{
+    const cells=row.split('|').map(c=>c.trim()).filter(Boolean);
+    if(cells.length>=3){
+      if(cells[0].toLowerCase().includes('brute'))  { if(cells[1]&&cells[1].includes('O(')) bt=cells[1]; if(cells[2]&&cells[2].includes('O(')) bs=cells[2]; }
+      if(cells[0].toLowerCase().includes('optimal')){ if(cells[1]&&cells[1].includes('O(')) ot=cells[1]; if(cells[2]&&cells[2].includes('O(')) os=cells[2]; }
+    }
+  });
+  out.innerHTML='<h3 class="complexity-heading">⏱️ Complexity Breakdown</h3>'+
+    '<div class="complexity-grid">'+
+    cCard('🔨 Brute Force Time',bt,'brute')+cCard('🔨 Brute Force Space',bs,'brute')+
+    cCard('⚡ Optimal Time',ot,'optimal')+cCard('⚡ Optimal Space',os,'optimal')+
+    '</div>';
+}
+function cCard(title,val,type){
+  return '<div class="complexity-card complexity-card-'+type+'">'+
+    '<h4>'+title+'</h4><div class="complexity-val">'+val+'</div>'+
+    '<div class="complexity-label">'+(title.includes('Time')?'Time Complexity':'Space Complexity')+'</div></div>';
+}
+
+function exportMarkdown(){ if(!lastResult){showStatus('❌ No response yet!','error');return;} dl(lastResult.response||'','dsa_response_'+Date.now()+'.md','text/markdown'); showStatus('✅ Markdown exported!','success'); }
+function exportJSON(){ if(!lastResult){showStatus('❌ No response yet!','error');return;} dl(JSON.stringify(lastResult,null,2),'dsa_export_'+Date.now()+'.json','application/json'); showStatus('✅ JSON exported!','success'); }
+function copyResponse(){ if(!lastResult){showStatus('❌ No response yet!','error');return;} navigator.clipboard.writeText(lastResult.response||'').then(()=>showStatus('✅ Copied!','success')); }
+function dl(content,name,mime){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([content],{type:mime})); a.download=name; document.body.appendChild(a); a.click(); document.body.removeChild(a); }
+
+let chatContext=[],currentProblemContext='';
+function scrollToChat() {
+  document.getElementById('followupSection').scrollIntoView({behavior:'smooth'});
+}
+function showFollowup(problem,response,approach,flowchart){
+  currentProblemContext=problem;
+  chatContext=[
+    {role:'user',content:'Problem: '+problem+'\n\nMy approach: '+(approach||'No approach given')},
+    {role:'assistant',content:response.substring(0,1200)}
+  ];
+  window.currentFlowchart=flowchart||''; window.currentApproach=approach||''; window.currentResponse=response||'';
+  document.getElementById('doubtIndicator').classList.remove('hidden');
+  document.getElementById('followupSection').classList.remove('hidden');
+  document.getElementById('chatHistory').innerHTML='';
+  addChatBubble('🤖 I know your full solution and approach! Ask me anything about it.','ai');
+}
+function addChatBubble(text,type){
+  const history=document.getElementById('chatHistory');
+  const div=document.createElement('div');
+  div.className=type==='user'?'chat-msg-user':type==='thinking'?'chat-msg-thinking':'chat-msg-ai';
+  if(type==='ai'){try{div.innerHTML=marked.parse(text);}catch(e){div.textContent=text;}}
+  else{div.textContent=text;}
+  history.appendChild(div); history.scrollTop=history.scrollHeight;
+  return div;
+}
+async function sendFollowup(){
+  const input=document.getElementById('followupInput');
+  const question=input.value.trim(); if(!question) return;
+  const apiUrl=document.getElementById('apiUrl').value.trim().replace('/generate','/followup');
+  addChatBubble(question,'user'); input.value='';
+  const btn=document.querySelector('.chat-send-btn');
+  const btnText=document.getElementById('chatBtnText');
+  const spinner=document.getElementById('chatSpinner');
+  btn.disabled=true; btnText.classList.add('hidden'); spinner.classList.remove('hidden');
+  const thinkingBubble=addChatBubble('🧠 Thinking...','thinking');
+  chatContext.push({role:'user',content:question});
+  try {
+    const res=await fetch(apiUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,context:chatContext,problem:currentProblemContext,approach:window.currentApproach||'',flowchart:window.currentFlowchart||'',full_response:(window.currentResponse||'').substring(0,1500)})});
+    const data=await res.json();
+    const answer=data.answer||data.response||'Sorry, could not generate an answer.';
+    thinkingBubble.remove(); addChatBubble(answer,'ai');
+    chatContext.push({role:'assistant',content:answer});
+    if(chatContext.length>8) chatContext=chatContext.slice(-8);
+  } catch(err){ thinkingBubble.remove(); addChatBubble('❌ Error: '+err.message,'ai'); }
+  btn.disabled=false; btnText.classList.remove('hidden'); spinner.classList.add('hidden');
+}
+
+// ════════════════════════════════════════════════════════════════
+//  CODE RUNNER
+// ════════════════════════════════════════════════════════════════
+let codeRunHistory = [];
+
+function updateLineNumbers() {
+  const code = document.getElementById('crCode');
+  const nums = document.getElementById('crLineNums');
+  const lines = code.value.split('\n').length;
+  nums.innerHTML = Array.from({length: lines}, (_, i) => i + 1).join('<br>');
+}
+
+function syncScroll() {
+  const code = document.getElementById('crCode');
+  const nums = document.getElementById('crLineNums');
+  nums.scrollTop = code.scrollTop;
+}
+
+async function runCode() {
+  const code = document.getElementById('crCode').value.trim();
+  const lang = document.getElementById('crLang').value;
+  const btn  = document.getElementById('crRunBtn');
+  const text = document.getElementById('crRunText');
+  const spin = document.getElementById('crRunSpinner');
+  const out  = document.getElementById('crOutput');
+  const rt   = document.getElementById('crRuntime');
+  const st   = document.getElementById('crStatus');
+
+  if (!code) { out.textContent = '⚠ Please write some code first.'; out.className = 'cr-output cr-error'; return; }
+
+  btn.disabled = true; text.classList.add('hidden'); spin.classList.remove('hidden');
+  st.textContent = 'Running...';
+  out.textContent = '⏳ Executing...'; out.className = 'cr-output';
+
+  try {
+    const res = await fetch(API_BASE + '/run-code', {
+      method: 'POST',
+      headers: { ...authHeaders(), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code, language: lang })
+    });
+    const data = await res.json();
+
+    if (data.error) {
+      out.textContent = '❌ ' + data.error;
+      out.className = 'cr-output cr-error';
+      st.textContent = 'Error';
+    } else {
+      out.textContent = data.output || '(No output)';
+      out.className = data.success ? 'cr-output cr-success' : 'cr-output cr-error';
+      rt.textContent = data.runtime_ms + 'ms';
+      st.textContent = data.success ? '✓ Success' : '✗ Failed';
+
+      // Add to local history
+      codeRunHistory.unshift({
+        language: lang,
+        success: data.success,
+        runtime_ms: data.runtime_ms,
+        code: code.substring(0, 80),
+        output: (data.output || '').substring(0, 100),
+        time: new Date().toLocaleTimeString()
+      });
+      if (codeRunHistory.length > 20) codeRunHistory = codeRunHistory.slice(0, 20);
+      renderCodeHistory();
+    }
+  } catch (e) {
+    out.textContent = '❌ Could not connect: ' + e.message;
+    out.className = 'cr-output cr-error';
+    st.textContent = 'Error';
+  }
+  btn.disabled = false; text.classList.remove('hidden'); spin.classList.add('hidden');
+}
+
+function renderCodeHistory() {
+  const el = document.getElementById('crHistory');
+  if (codeRunHistory.length === 0) {
+    el.innerHTML = '<p style="color:#999;font-size:0.82rem;">No code runs yet.</p>';
+    return;
+  }
+  el.innerHTML = codeRunHistory.map((r, i) =>
+    `<div class="cr-history-item" onclick="document.getElementById('crCode').value=codeRunHistory[${i}].fullCode||''">
+      <span class="cr-hist-lang">${r.language}</span>
+      <span class="cr-hist-result ${r.success ? 'cr-pass' : 'cr-fail'}">${r.success ? '✓ Pass' : '✗ Fail'}</span>
+      <span style="color:#555;font-size:0.75rem;">${r.code}...</span>
+      <span class="cr-hist-time">${r.runtime_ms}ms · ${r.time}</span>
+    </div>`
+  ).join('');
+}
+
+function clearCodeRunner() {
+  document.getElementById('crCode').value = '';
+  document.getElementById('crOutput').textContent = 'Click "Run Code" to execute...';
+  document.getElementById('crOutput').className = 'cr-output';
+  document.getElementById('crRuntime').textContent = '';
+  document.getElementById('crStatus').textContent = '';
+  updateLineNumbers();
+}
+
+// Load code run history on tab switch
+async function loadCodeRunHistory() {
+  if (!authToken) return;
+  try {
+    const res = await fetch(API_BASE + '/code-runs', { headers: authHeaders() });
+    const data = await res.json();
+    if (data.runs && data.runs.length > 0) {
+      codeRunHistory = data.runs.map(r => ({
+        language: r.language,
+        success: r.success,
+        runtime_ms: r.runtime_ms,
+        code: (r.code || '').substring(0, 80),
+        fullCode: r.code,
+        output: (r.output || '').substring(0, 100),
+        time: r.timestamp ? new Date(r.timestamp * 1000).toLocaleTimeString() : ''
+      }));
+      renderCodeHistory();
+    }
+  } catch (e) { console.error('[CodeRunner] History load error:', e); }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  MISTAKES TAB
+// ════════════════════════════════════════════════════════════════
+function classifyVerdict(mistakeType) {
+  if (!mistakeType) return 'wrong';
+  const t = mistakeType.toLowerCase();
+  if (
+    t === 'fully correct' || t.includes('fully correct')
+  ) return 'correct';
+  if (t.includes('partial') || t.includes('suboptimal') || t.includes('sub-optimal') ||
+      t.includes('brute force') || t.includes('used brute') ||
+      t.includes('not optimal') || t.includes('correct but')) return 'partial';
+  if (t.includes('no approach')) return 'none';
+  if (t === 'approach reviewed') return 'correct';
+  // Everything else is wrong: Logic Error, Incomplete Approach, etc.
+  return 'wrong';
+}
+
+function getVerdictBadge(mistakeType) {
+  const v = classifyVerdict(mistakeType);
+  const t = (mistakeType || '').toLowerCase();
+  if (v === 'correct') return '<span class="verdict-badge verdict-correct">✅ Correct</span>';
+  if (v === 'partial') return '<span class="verdict-badge verdict-partial">⚠️ Partial</span>';
+  if (v === 'none')    return '<span class="verdict-badge verdict-wrong">📝 No Approach</span>';
+  if (t.includes('incomplete')) return '<span class="verdict-badge verdict-wrong">⚠ Incomplete</span>';
+  if (t.includes('logic'))     return '<span class="verdict-badge verdict-wrong">❌ Logic Error</span>';
+  return '<span class="verdict-badge verdict-wrong">❌ Wrong</span>';
+}
+
+async function loadMistakes() {
+  if (!authToken) return;
+  try {
+    const sumRes  = await fetch(API_BASE+'/mistakes/summary', { headers: authHeaders() });
+    const sumData = await sumRes.json();
+    document.getElementById('statTotal').textContent    = sumData.total_problems || 0;
+    document.getElementById('statMistakes').textContent = sumData.total_mistakes  || 0;
+
+    const summaryEl = document.getElementById('mistakesSummary');
+    if (sumData.summary && sumData.summary.length > 0) {
+      summaryEl.innerHTML =
+        '<div class="msummary-title">📊 Mistake Breakdown</div>' +
+        '<div class="msummary-badges">' +
+        sumData.summary.map(s =>
+          '<div class="msummary-badge">' +
+          '<span class="msummary-type">' + s.mistake_type + '</span>' +
+          '<span class="msummary-count">' + s.count + 'x</span>' +
+          '</div>'
+        ).join('') + '</div>';
+    } else { summaryEl.innerHTML = ''; }
+
+    const listRes  = await fetch(API_BASE+'/mistakes/get?limit=200', { headers: authHeaders() });
+    const listData = await listRes.json();
+    renderMistakesList(listData.mistakes || []);
+  } catch(e) { console.error('[Mistakes] Load error:', e); }
+}
+
+function renderMistakesList(mistakes) {
+  const el = document.getElementById('mistakesList');
+  // Show everything that is NOT fully correct
+  const notCorrect = mistakes.filter(m => {
+    const v = classifyVerdict(m.mistake_type);
+    return v !== 'correct';
+  });
+  if (!notCorrect || notCorrect.length === 0) {
+    el.innerHTML =
+      '<div class="output-placeholder"><div class="placeholder-icon">✅</div>' +
+      '<p>No mistakes recorded yet — great job!</p>' +
+      '<p class="hint">Wrong, incomplete, and partial answers appear here.</p></div>';
+    return;
+  }
+  const rows = notCorrect.map((m, idx) => {
+    const trunc = (str, max) => str && str.length > max ? str.substring(0, max) + '…' : (str || '—');
+    return `<tr>
+      <td class="mt-num">#${idx + 1}</td>
+      <td class="mt-problem" title="${(m.problem||'').replace(/"/g,'&quot;')}">${trunc(m.problem,65)}</td>
+      <td class="mt-user">${trunc(m.user_approach,90)}</td>
+      <td class="mt-correct">${trunc(m.suggestion,90)}</td>
+      <td>${getVerdictBadge(m.mistake_type)}</td>
+    </tr>`;
+  }).join('');
+  el.innerHTML = `<div class="mistakes-table-wrap">
+    <table class="mistakes-table"><thead><tr>
+      <th>#</th><th>Problem</th><th>Your Approach</th><th>Suggestion</th><th>Verdict</th>
+    </tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+
+async function clearAllMistakes() {
+  if (!authToken) return;
+  if (!confirm('Clear ALL your mistakes? This cannot be undone.')) return;
+  try {
+    const res  = await fetch(API_BASE+'/mistakes/clear', { method:'DELETE', headers: authHeaders() });
+    const data = await res.json();
+    showStatus('🗑️ ' + data.message, 'success');
+    loadMistakes();
+  } catch(e) { showStatus('❌ Could not clear mistakes.', 'error'); }
+}
+
+// ════════════════════════════════════════════════════════════════
+//  REPORT TAB
+// ════════════════════════════════════════════════════════════════
+async function loadReport() {
+  if (!authToken) return;
+  const container = document.getElementById('reportContainer');
+  const actions   = document.getElementById('reportActions');
+  container.innerHTML =
+    '<div class="output-placeholder"><div class="placeholder-icon">⏳</div><p>Loading your report...</p></div>';
+  try {
+    const [sumRes, listRes] = await Promise.all([
+      fetch(API_BASE+'/mistakes/summary',    { headers: authHeaders() }),
+      fetch(API_BASE+'/mistakes/get?limit=200', { headers: authHeaders() })
+    ]);
+    const sumData  = await sumRes.json();
+    const listData = await listRes.json();
+    const mistakes = listData.mistakes || [];
+    if (mistakes.length === 0) {
+      container.innerHTML =
+        '<div class="output-placeholder"><div class="placeholder-icon">📊</div>' +
+        '<p>No data yet — solve some problems first!</p></div>';
+      return;
+    }
+    let wrong = 0, partial = 0, correct = 0, noApproach = 0;
+    mistakes.forEach(m => {
+      const v = classifyVerdict(m.mistake_type);
+      if      (v === 'correct') correct++;
+      else if (v === 'partial') partial++;
+      else if (v === 'none')    noApproach++;
+      else                      wrong++;
+    });
+    const total = mistakes.length;
+    const answered = total - noApproach;  // problems where user gave approach
+    const errorRate   = answered > 0 ? wrong / answered : 0;
+    const improvement = answered > 0 ? (correct + partial * 0.5) / answered : 0;
+    const rawScore    = (1 - errorRate) + improvement;
+    const score       = Math.round((rawScore / 2) * 100);
+    const barColor    = score >= 80 ? '#2ecc71' : score >= 50 ? '#f39c12' : '#e74c3c';
+    const catMap = {};
+    mistakes.forEach(m => { const k = m.mistake_type || 'Other'; catMap[k] = (catMap[k]||0) + 1; });
+    const catRows = Object.entries(catMap).map(([k,v]) =>
+      `<tr><td>${k}</td><td>${v}</td><td>${Math.round(v/total*100)}%</td></tr>`
+    ).join('');
+    const uname = currentUser ? currentUser.username : 'User';
+    const now   = new Date().toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+    // ── Fetch code run stats ──
+    let crHtml = '';
+    try {
+      const crRes = await fetch(API_BASE+'/code-runs', { headers: authHeaders() });
+      const crData = await crRes.json();
+      const runs = crData.runs || [];
+      if (runs.length > 0) {
+        const crTotal = runs.length;
+        const crPass = runs.filter(r => r.success).length;
+        const crFail = crTotal - crPass;
+        const crRate = Math.round((crPass / crTotal) * 100);
+        const langMap = {};
+        runs.forEach(r => { langMap[r.language] = (langMap[r.language]||0) + 1; });
+        const langBadges = Object.entries(langMap).map(([l,c]) =>
+          `<span style="background:#111;color:white;padding:2px 10px;border-radius:100px;font-size:0.72rem;font-weight:700;">${l}: ${c}</span>`
+        ).join(' ');
+        crHtml = `
+        <div class="report-section-title">▶ Code Runner Activity</div>
+        <div class="report-stats-row">
+          <div class="report-stat-box"><div class="rsb-val">${crTotal}</div><div class="rsb-label">Total Runs</div></div>
+          <div class="report-stat-box rsb-green"><div class="rsb-val">${crPass}</div><div class="rsb-label">✓ Passed</div></div>
+          <div class="report-stat-box rsb-red"><div class="rsb-val">${crFail}</div><div class="rsb-label">✗ Failed</div></div>
+          <div class="report-stat-box"><div class="rsb-val">${crRate}%</div><div class="rsb-label">Success Rate</div></div>
+        </div>
+        <div style="padding:0.6rem 1.6rem;display:flex;gap:0.4rem;flex-wrap:wrap;align-items:center;">
+          <span style="font-size:0.78rem;font-weight:600;color:#999;">Languages:</span> ${langBadges}
+        </div>`;
+      }
+    } catch(e) { /* ignore */ }
+
+    container.innerHTML = `
+      <div class="report-card">
+        <div class="report-header">
+          <div class="report-title">Performance Report</div>
+          <div class="report-meta">👤 ${uname} &nbsp;|&nbsp; 📅 ${now}</div>
+        </div>
+        <div class="report-score-section">
+          <div class="report-score-label">Overall Score</div>
+          <div class="report-score-val" style="color:${barColor}">${score}<span class="report-score-max">/100</span></div>
+          <div class="report-score-bar-bg">
+            <div class="report-score-bar-fill" style="width:${score}%;background:${barColor}"></div>
+          </div>
+          <div class="report-formula">
+            Score = (1 − ErrorRate) + Improvement = (1 − ${errorRate.toFixed(2)}) + ${improvement.toFixed(2)}
+            = <strong>${rawScore.toFixed(2)}</strong> → <strong>${score}/100</strong>
+          </div>
+        </div>
+        <div class="report-stats-row">
+          <div class="report-stat-box"><div class="rsb-val">${total}</div><div class="rsb-label">Total Solved</div></div>
+          <div class="report-stat-box rsb-green"><div class="rsb-val">${correct}</div><div class="rsb-label">✅ Correct</div></div>
+          <div class="report-stat-box rsb-yellow"><div class="rsb-val">${partial}</div><div class="rsb-label">⚠️ Partial</div></div>
+          <div class="report-stat-box rsb-red"><div class="rsb-val">${wrong}</div><div class="rsb-label">❌ Wrong</div></div>
+        </div>
+        ${noApproach > 0 ? `<div style="padding:0.6rem 1.6rem;font-size:0.82rem;color:#999;font-weight:600;">📝 ${noApproach} problem(s) solved without providing an approach</div>` : ''}
+        <div class="report-section-title">📂 Breakdown by Category</div>
+        <table class="report-cat-table">
+          <thead><tr><th>Category</th><th>Count</th><th>% of Total</th></tr></thead>
+          <tbody>${catRows}</tbody>
+        </table>
+        ${crHtml}
+        <div class="report-tip">
+          ${score >= 80 ? '🏆 Excellent work! Keep pushing for 100%.'
+            : score >= 50 ? '📈 Good progress! Focus on your wrong answers to level up.'
+            : '💪 Keep going! Every mistake is a lesson. You\'ve got this!'}
+        </div>
+      </div>`;
+    actions.style.display = 'flex';
+  } catch(e) {
+    console.error('[Report] Error:', e);
+    container.innerHTML =
+      '<div class="output-placeholder"><div class="placeholder-icon">❌</div>' +
+      '<p>Could not load report. Try again.</p></div>';
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+model:
+  base_model_name: "Qwen/Qwen2.5-Coder-7B-Instruct"
+  load_in_4bit: true
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_use_double_quant: true
+
+lora:
+  r: 8                # 🔥 reduced (less memory)
+  lora_alpha: 16
+  target_modules:
+    - "q_proj"
+    - "k_proj"
+    - "v_proj"
+    - "o_proj"
+    - "gate_proj"
+    - "up_proj"
+    - "down_proj"
+  lora_dropout: 0.05
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+training:
+  output_dir: "2_model/saved_model"
+  num_train_epochs: 2          # 🔥 faster for testing
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 8
+  gradient_checkpointing: true
+  optim: "paged_adamw_8bit"
+  save_steps: 100
+  logging_steps: 25
+  learning_rate: 2.0e-4
+  weight_decay: 0.001
+  fp16: true                   # 🔥 important
+  bf16: false
+  max_grad_norm: 0.3
+  max_steps: -1
+  warmup_ratio: 0.03
+  group_by_length: true
+  lr_scheduler_type: "cosine"
+  report_to: "none"
+
+data:
+  dataset_path: "1_data/processed/dsa_training_dataset.jsonl"
+  max_seq_length: 1024         # 🔥 reduced (saves GPU memory)
+  dataset_text_field: "text"
+  packing: false
